@@ -1,0 +1,21 @@
+[package]
+name = "openboard"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "openboard"
+path = "apps/main.rs"
+
+[profile.dev]
+debug = 0
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "1b03928e806150bd57155a6361e612a6f43629d9", default-features = false, features = [
+    "desktop-shell", "x11", "dx12-backend", "wgsl-compiler", "cpu-boot",
+    "embedded-sans", "png", "headless",
+] }
+
+[features]
+snapshot = ["rune/tooling"]
