@@ -1,0 +1,28 @@
+name: test
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Title of the run
+        required: true
+      os:
+        description: Machine
+        type: choice
+        options: [ubuntu-24.04, windows-2025, macos-15]
+        default: ubuntu-24.04
+run-name: ${{ inputs.run }}
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  test:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash test.sh
+        shell: bash
+        env:
+          HOST: ${{ secrets.HOST }}
