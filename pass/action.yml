@@ -1,0 +1,19 @@
+name: pass
+description: Hands the pass for one run from the job gate to the job test, encrypted. Everybody can read these files and the log.
+inputs:
+  do:
+    description: get asks for the pass and encrypts it, open decrypts it into a private file
+    required: true
+  key:
+    description: The secret both jobs share
+    required: true
+  host:
+    description: Where the pass comes from, for get
+  code:
+    description: The encrypted pass, for open
+outputs:
+  code:
+    description: The encrypted pass, from get
+runs:
+  using: node24
+  main: index.js

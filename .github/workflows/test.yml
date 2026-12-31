@@ -11,17 +11,46 @@ on:
         options: [ubuntu-24.04, windows-2025, macos-15]
         default: ubuntu-24.04
 run-name: ${{ inputs.run }}
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 jobs:
-  test:
-    runs-on: ${{ inputs.os }}
-    timeout-minutes: 130
+  # The only job that can prove which run this is. It runs no package and no code that is to be tested.
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    outputs:
+      code: ${{ steps.pass.outputs.code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - id: pass
+        uses: ./pass
+        with:
+          do: get
+          host: ${{ secrets.HOST }}
+          key: ${{ secrets.PASS_KEY }}
+  test:
+    needs: gate
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 130
+    permissions: {}
+    steps:
+      # GitHub offers an identity through these two variables, and only to a job that has the right. This job must get neither.
+      - name: No identity for this job
+        run: |
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL-}${ACTIONS_ID_TOKEN_REQUEST_TOKEN-}" ]; then echo "offered"; exit 1; fi
+          echo "not offered"
+        shell: bash
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./pass
+        with:
+          do: open
+          code: ${{ needs.gate.outputs.code }}
+          key: ${{ secrets.PASS_KEY }}
       - run: bash test.sh
         shell: bash
         env:
